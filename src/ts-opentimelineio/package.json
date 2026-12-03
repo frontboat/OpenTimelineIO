@@ -1,6 +1,6 @@
 {
   "name": "timeline-ts",
-  "version": "0.19.0",
+  "version": "0.19.1",
   "description": "An independent TypeScript port of OpenTimelineIO for reading, writing, and editing editorial timelines.",
   "keywords": [
     "opentimelineio",
@@ -24,7 +24,8 @@
   "files": [
     "dist/",
     "LICENSE.txt",
-    "NOTICE.txt"
+    "NOTICE.txt",
+    "zlib-streams-ts-LICENSE.md"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -40,11 +41,11 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && bun run build:zip",
-    "build:zip": "bun build src/zipCore.ts --target=node --minify --outfile=dist/zipCore.js && cp node_modules/@zip.js/zip.js/LICENSE dist/zip-js-LICENSE.txt && rm -f dist/zipCore.d.ts",
+    "build:zip": "bun build src/zipCore.ts --target=node --outfile=dist/zipCore.js && cp node_modules/@zip.js/zip.js/LICENSE dist/zip-js-LICENSE.txt && rm -f dist/zipCore.d.ts",
     "prepack": "npm run build",
     "prepublishOnly": "bun run check && bun run test:parity",
     "test": "bun test",
-    "check": "tsc -p test/tsconfig.json && bun run build && tsc -p test/types && bun test/treeShaking.ts",
+    "check": "tsc -p test/tsconfig.json && bun run build && tsc -p test/types && bun test/treeShaking.ts && bun test/runPackedZip.ts",
     "test:parity": "bun test/parity.ts"
   },
   "devDependencies": {

@@ -6,4 +6,4 @@ export {
   TextWriter,
   ZipReader,
   ZipWriter,
-} from "@zip.js/zip.js/lib/zip-core.js";
+} from "@zip.js/zip.js/lib/zip-core-native.js";
