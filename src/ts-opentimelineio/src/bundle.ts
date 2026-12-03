@@ -10,7 +10,6 @@ import {
     mkdirSync,
     rmSync,
     statSync,
-    readFileSync,
     writeFileSync,
     copyFileSync,
     constants,

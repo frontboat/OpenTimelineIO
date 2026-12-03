@@ -19,7 +19,7 @@ Clip.Schema.version = 1;
 // @ts-expect-error The schema name is also fixed.
 Clip.Schema.name = "Other";
 
-const clipVersion: 2 = CORE_VERSION_MAP["0.19.0.dev1"].Clip;
+CORE_VERSION_MAP["0.19.0.dev1"].Clip satisfies 2;
 // @ts-expect-error This release is absent from the table.
 CORE_VERSION_MAP["0.19.0"].Clip;
 declare const release: string;

@@ -178,7 +178,7 @@ test("clone returns the receiver's concrete class or reports a type mismatch", (
         take() { return 7; }
     }
     class RegisteredTake extends Take {
-        static readonly Schema = { name: "Review.Take", version: 1 };
+        static override readonly Schema = { name: "Review.Take", version: 1 };
     }
     const registry = TypeRegistry.instance();
     registry.register_type("Review.Take", 1, () => new RegisteredTake());

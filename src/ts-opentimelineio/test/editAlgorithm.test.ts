@@ -570,7 +570,6 @@ test("test_edit_overwrite_7", () => {
 
     // Overwrite past the clip, creating a gap.
     const over_1 = new Clip("over_1", null, frames(0, 1, 24));
-    const duration = track.duration();
     const error_status = new ErrorStatus();
     algo.overwrite(over_1, track, frames(800, 1, 24), true, null, error_status);
 
@@ -588,7 +587,6 @@ test("test_edit_overwrite_8", () => {
 
     // Overwrite before the clip, creating a gap.
     const over_1 = new Clip("over_1", null, frames(0, 1, 24));
-    const duration = track.duration();
     const error_status = new ErrorStatus();
     algo.overwrite(over_1, track, frames(-30, 1, 24), true, null, error_status);
 
@@ -629,6 +627,7 @@ test("test_edit_overwrite_10", () => {
 
     assert(!is_error(error_status));
     const new_duration = track.duration();
+    assertEqual(new_duration, duration);
     assert_track_ranges(track, [frames(0, 20, 24), frames(20, 70, 24), frames(90, 614, 24)]);
     assert_clip_ranges(track, [frames(0, 20, 24), frames(0, 70, 24), frames(90, 614, 24)]);
 });

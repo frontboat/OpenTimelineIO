@@ -6,8 +6,8 @@
  */
 
 import { RationalTime, TimeRange } from "./opentime.js";
-import { Gap, Item, Composition, Track, Transition, LinearTimeWarp } from "./schema.js";
-import { Outcome, ErrorStatus, report } from "./errorStatus.js";
+import { Gap, Item, type Composition, Track, Transition, LinearTimeWarp } from "./schema.js";
+import { Outcome, type ErrorStatus, report } from "./errorStatus.js";
 
 const zero = (t: RationalTime) => Math.abs(t.value()) <= 5.82077e-11;
 const fromEnds = TimeRange.range_from_start_end_time;

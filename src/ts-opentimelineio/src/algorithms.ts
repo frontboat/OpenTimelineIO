@@ -6,7 +6,7 @@
  */
 
 import { TimeRange, RationalTime } from "./opentime.js";
-import { Composable, Gap, Item, Stack, Track, Transition } from "./schema.js";
+import { Gap, Item, Stack, Track, Transition } from "./schema.js";
 import { ErrorStatus, Outcome, report, is_error } from "./errorStatus.js";
 
 export function track_trimmed_to_range(input: Track, trim: TimeRange, status?: ErrorStatus): Track | null {
@@ -78,7 +78,7 @@ export function flatten_stack(input: Stack | readonly Track[], status = new Erro
             if (!(child instanceof Item || child instanceof Transition))
                 return report(status, Outcome.TYPE_MISMATCH);
             if (child instanceof Transition || child.visible() || i === 0) {
-                const clone: Composable | null = child.clone(status);
+                const clone = child.clone(status);
                 if (!clone || !flat.append_child(clone, status)) return false;
             } else {
                 let range = ranges.get(child)!;

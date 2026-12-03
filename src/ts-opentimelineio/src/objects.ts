@@ -111,7 +111,7 @@ export class UnknownSchema extends SerializableObject {
     data() {
         return copyMetadata(this.dynamic_fields());
     }
-    is_unknown_schema() {
+    override is_unknown_schema() {
         return true;
     }
 }
@@ -265,7 +265,7 @@ export class MissingReference extends MediaReference {
     static {
         defineSchema(this, "MissingReference", 1);
     }
-    is_missing_reference() {
+    override is_missing_reference() {
         return true;
     }
 }

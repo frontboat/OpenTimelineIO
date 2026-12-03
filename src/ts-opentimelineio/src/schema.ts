@@ -66,10 +66,10 @@ export class Transition extends Composable {
     ) {
         super(name, metadata);
     }
-    overlapping() {
+    override overlapping() {
         return true;
     }
-    duration() {
+    override duration() {
         return this._in_offset.add(this._out_offset);
     }
     in_offset() {
@@ -160,7 +160,7 @@ export class Item extends Composable {
     set_color(value: Color | null) {
         this._color = value && new Color(value);
     }
-    visible() {
+    override visible() {
         return this._enabled;
     }
     available_range(status?: ErrorStatus): TimeRange {
@@ -170,7 +170,7 @@ export class Item extends Composable {
     trimmed_range(status?: ErrorStatus) {
         return this._source_range ?? this.available_range(status);
     }
-    duration(status?: ErrorStatus) {
+    override duration(status?: ErrorStatus) {
         return this.trimmed_range(status).duration();
     }
     range_in_parent(status?: ErrorStatus) {
@@ -231,7 +231,7 @@ export class Gap extends Item {
             markers,
         );
     }
-    visible() {
+    override visible() {
         return false;
     }
 }
@@ -282,7 +282,7 @@ export class Clip extends Item {
         );
         this._active_media_reference_key = key;
     }
-    available_range(status?: ErrorStatus) {
+    override available_range(status?: ErrorStatus) {
         const range = this.media_reference()?.available_range();
         if (!range)
             report(
@@ -293,7 +293,7 @@ export class Clip extends Item {
             );
         return range ?? new TimeRange();
     }
-    available_image_bounds(status?: ErrorStatus) {
+    override available_image_bounds(status?: ErrorStatus) {
         const box = this.media_reference()?.available_image_bounds();
         if (!box)
             report(
@@ -387,14 +387,14 @@ export class Composition extends Item {
     has_clips(): boolean {
         return this._children.some((c) => c instanceof Clip || (c instanceof Composition && c.has_clips()));
     }
-    handles_of_child(child: Composable, status?: ErrorStatus): [RationalTime | null, RationalTime | null] {
+    handles_of_child(_child: Composable, _status?: ErrorStatus): [RationalTime | null, RationalTime | null] {
         return [null, null];
     }
-    range_of_child_at_index(index: number, status?: ErrorStatus): TimeRange {
+    range_of_child_at_index(_index: number, status?: ErrorStatus): TimeRange {
         report(status, Outcome.NOT_IMPLEMENTED);
         return new TimeRange();
     }
-    trimmed_range_of_child_at_index(index: number, status?: ErrorStatus): TimeRange {
+    trimmed_range_of_child_at_index(_index: number, status?: ErrorStatus): TimeRange {
         report(status, Outcome.NOT_IMPLEMENTED);
         return new TimeRange();
     }
@@ -559,10 +559,10 @@ export class Track extends Composition {
     set_kind(value: string) {
         this._kind = value;
     }
-    composition_kind() {
+    override composition_kind() {
         return "Track";
     }
-    range_of_child_at_index(index: number, status?: ErrorStatus) {
+    override range_of_child_at_index(index: number, status?: ErrorStatus) {
         const child = this._children.at(index);
         if (!child) {
             report(status, Outcome.ILLEGAL_INDEX);
@@ -577,7 +577,7 @@ export class Track extends Composition {
         if (child instanceof Transition) start = start.subtract(child.in_offset());
         return new TimeRange(start, duration);
     }
-    range_of_all_children(status?: ErrorStatus) {
+    override range_of_all_children(status?: ErrorStatus) {
         const ranges = new Map<Composable, TimeRange>(),
             first = this._children[0];
         let end = new RationalTime(
@@ -596,14 +596,14 @@ export class Track extends Composition {
         }
         return ranges;
     }
-    trimmed_range_of_child_at_index(index: number, status?: ErrorStatus) {
+    override trimmed_range_of_child_at_index(index: number, status?: ErrorStatus) {
         const full = this.range_of_child_at_index(index, status);
         if (is_error(status)) return full;
         const range = this.trim_child_range(full);
         if (!range) report(status, Outcome.INVALID_TIME_RANGE);
         return range ?? new TimeRange();
     }
-    available_range(status?: ErrorStatus) {
+    override available_range(status?: ErrorStatus) {
         let duration = new RationalTime();
         for (const child of this._children)
             if (child instanceof Item) {
@@ -629,14 +629,14 @@ export class Track extends Composition {
             this._children[i + 1] ?? (gaps ? new Gap(child.out_offset()) : null),
         ];
     }
-    handles_of_child(child: Composable, status?: ErrorStatus): [RationalTime | null, RationalTime | null] {
+    override handles_of_child(child: Composable, status?: ErrorStatus): [RationalTime | null, RationalTime | null] {
         const [before, after] = this.neighbors_of(child, status);
         return [
             before instanceof Transition ? before.in_offset() : null,
             after instanceof Transition ? after.out_offset() : null,
         ];
     }
-    available_image_bounds(status?: ErrorStatus) {
+    override available_image_bounds(status?: ErrorStatus) {
         return imageBounds(
             this._children.filter((c) => c instanceof Clip),
             status,
@@ -648,10 +648,10 @@ export class Stack extends Composition {
         defineSchema(this, "Stack", 1);
     }
 
-    composition_kind() {
+    override composition_kind() {
         return "Stack";
     }
-    range_of_child_at_index(index: number, status?: ErrorStatus) {
+    override range_of_child_at_index(index: number, status?: ErrorStatus) {
         const child = this._children.at(index);
         if (!child) {
             report(status, Outcome.ILLEGAL_INDEX);
@@ -660,20 +660,20 @@ export class Stack extends Composition {
         const duration = child.duration(status);
         return new TimeRange(new RationalTime(0, duration.rate()), duration);
     }
-    trimmed_range_of_child_at_index(index: number, status?: ErrorStatus) {
+    override trimmed_range_of_child_at_index(index: number, status?: ErrorStatus) {
         const range = this.range_of_child_at_index(index, status),
             sr = this.source_range();
         return sr ? new TimeRange(sr.start_time(), minTime(range.duration(), sr.duration())) : range;
     }
-    range_of_all_children(status?: ErrorStatus) {
+    override range_of_all_children(status?: ErrorStatus) {
         return new Map(this._children.map((c, i) => [c, this.range_of_child_at_index(i, status)]));
     }
-    children_in_range(range: TimeRange, status?: ErrorStatus) {
+    override children_in_range(range: TimeRange, status?: ErrorStatus) {
         return this._children.filter(
             (c) => c instanceof Item && c.trimmed_range_in_parent(status)?.intersects(range),
         );
     }
-    available_range(status?: ErrorStatus) {
+    override available_range(status?: ErrorStatus) {
         const duration =
             this._children
                 .map((c) => c.duration(status))
@@ -681,7 +681,7 @@ export class Stack extends Composition {
             new RationalTime();
         return new TimeRange(new RationalTime(0, duration.rate()), duration);
     }
-    available_image_bounds(status?: ErrorStatus) {
+    override available_image_bounds(status?: ErrorStatus) {
         return imageBounds(this.find_clips(status), status);
     }
 }
