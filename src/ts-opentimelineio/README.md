@@ -62,3 +62,5 @@ The suite compares upgraded documents, timeline durations, and clip ranges for a
 For the optional ZIP64 test, set `OTIO_TEST_ZIP64=1` before you run the tests. The test writes and reads a media file larger than 4 GiB. It then removes its temporary files.
 
 Publishing from the package directory runs the type checks and C++ comparison suite. When publishing a prebuilt tarball, run `bun run prepublishOnly` before packing it. Bun skips lifecycle scripts when it publishes a tarball.
+
+<!-- Temporary CI cancellation check. -->
