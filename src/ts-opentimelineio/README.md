@@ -24,15 +24,15 @@ timeline.to_json_file("assembly.otio");
 
 Constructors, getters, and setters use the C++ names and argument order. JavaScript manages object lifetimes. To use OpenTime on its own, import from `timeline-ts/opentime`.
 
-| Task | TypeScript API |
-| --- | --- |
-| Calculate or compare times | Use `add`, `subtract`, and `negate` for arithmetic. Use `equals`, `lt`, `lte`, `gt`, and `gte` for comparisons. |
-| Find clips | Pass a class to the search method, as in `timeline.find_children(Clip)`. |
-| Edit a composition | Use `append_child`, `set_child`, or `remove_child`. The `algo` module provides timeline edits such as `slice` and `fill`. |
-| Flatten or trim tracks | `flatten_stack` and `track_trimmed_to_range` each return an independent track on success. |
-| Read a file | `SerializableObject.from_json_file` returns a schema object or `null`. Pass an `ErrorStatus` for error details. The low-level deserializers return the decoded value directly. |
-| Read metadata | Dictionaries use JavaScript records. Vectors use arrays. Large 64-bit integers use `bigint`. |
-| Read or write a bundle | The `bundle` module supports OTIO directories and ZIP64 archives on Bun and Node.js. Both `read_otioz` and `write_otioz` stream media. Use `await` with either function. |
+| Task                       | TypeScript API                                                                                                                                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Calculate or compare times | Use `add`, `subtract`, and `negate` for arithmetic. Use `equals`, `lt`, `lte`, `gt`, and `gte` for comparisons.                                                                |
+| Find clips                 | Pass a class to the search method, as in `timeline.find_children(Clip)`.                                                                                                       |
+| Edit a composition         | Use `append_child`, `set_child`, or `remove_child`. The `algo` module provides timeline edits such as `slice` and `fill`.                                                      |
+| Flatten or trim tracks     | `flatten_stack` and `track_trimmed_to_range` each return an independent track on success.                                                                                      |
+| Read a file                | `SerializableObject.from_json_file` returns a schema object or `null`. Pass an `ErrorStatus` for error details. The low-level deserializers return the decoded value directly. |
+| Read metadata              | Dictionaries use JavaScript records. Vectors use arrays. Large 64-bit integers use `bigint`.                                                                                   |
+| Read or write a bundle     | The `bundle` module supports OTIO directories and ZIP64 archives on Bun and Node.js. Both `read_otioz` and `write_otioz` stream media. Use `await` with either function.       |
 
 ## Build and pack
 
