@@ -1,0 +1,44 @@
+{
+    "name": "timeline-ts",
+    "version": "0.19.0",
+    "description": "An independent TypeScript port of OpenTimelineIO for reading, writing, and editing editorial timelines.",
+    "type": "module",
+    "license": "Apache-2.0",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/frontboat/OpenTimelineIO.git",
+        "directory": "src/ts-opentimelineio"
+    },
+    "files": [
+        "dist/",
+        "LICENSE.txt",
+        "NOTICE.txt"
+    ],
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        },
+        "./opentime": {
+            "types": "./dist/opentime.d.ts",
+            "default": "./dist/opentime.js"
+        }
+    },
+    "scripts": {
+        "build": "tsc -p tsconfig.json",
+        "prepack": "npm run build",
+        "test": "bun test",
+        "check": "tsc -p tsconfig.test.json && tsc -p tsconfig.json && tsc -p test/types",
+        "test:parity": "bun test/parity.ts"
+    },
+    "devDependencies": {
+        "@types/bun": "^1.4.5",
+        "@types/node": "^26.6.11",
+        "typescript": "^7.0.2"
+    },
+    "dependencies": {
+        "@zip.js/zip.js": "^2.25.1"
+    }
+}
