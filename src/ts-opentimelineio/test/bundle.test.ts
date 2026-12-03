@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
 import {
+  existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -14,6 +16,8 @@ import {
   Track,
   Timeline,
   ExternalReference,
+  ImageSequenceReference,
+  MissingFramePolicy,
   ErrorStatus,
   Outcome,
   bundle,
@@ -84,6 +88,94 @@ test("bundles preserve media, paths and source timelines across directory and ZI
     expect(readFileSync(media.target_url())).toEqual(payload);
     expect(reference.target_url()).toBe(path);
     expect(bundle.read_otiod(dir)).toBeInstanceOf(Timeline);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("conflicting media names leave no partial bundle", async () => {
+  const root = mkdtempSync(join(tmpdir(), "otio-conflict-"));
+  try {
+    const timeline = new Timeline();
+    const track = new Track();
+    for (const [folder, name] of [
+      ["a", "take.mov"],
+      ["b", "TAKE.mov"],
+    ] as const) {
+      mkdirSync(join(root, folder));
+      writeFileSync(join(root, folder, name), folder);
+      track.append_child(
+        new Clip(
+          folder,
+          new ExternalReference(join(folder, name)),
+          new TimeRange(0, 1, 24),
+        ),
+      );
+    }
+    timeline.tracks().append_child(track);
+    const options = { relative_media_base_dir: root };
+    const dir = join(root, "result.otiod");
+    const zip = join(root, "result.otioz");
+    const dirStatus = new ErrorStatus();
+    const zipStatus = new ErrorStatus();
+    expect(bundle.write_otiod(timeline, dir, options, dirStatus)).toBe(false);
+    expect(dirStatus.outcome).toBe(Outcome.FILE_WRITE_FAILED);
+    expect(await bundle.write_otioz(timeline, zip, options, zipStatus)).toBe(
+      false,
+    );
+    expect(zipStatus.outcome).toBe(Outcome.FILE_WRITE_FAILED);
+    expect(existsSync(dir)).toBe(false);
+    expect(existsSync(zip)).toBe(false);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("image sequence bundles preserve frame numbers, paths, and media bytes", () => {
+  const root = mkdtempSync(join(tmpdir(), "otio-sequence-"));
+  try {
+    mkdirSync(join(root, "plates"));
+    const names = ["p.0010.exr", "p.0012.exr"];
+    for (const name of names) writeFileSync(join(root, "plates", name), name);
+    const range = new TimeRange(0, 4, 24);
+    const sequence = new ImageSequenceReference(
+      "plates",
+      "p.",
+      ".exr",
+      10,
+      2,
+      24,
+      4,
+      MissingFramePolicy.error,
+      range,
+    );
+    const timeline = new Timeline();
+    const track = new Track();
+    track.append_child(new Clip("plates", sequence, range));
+    timeline.tracks().append_child(track);
+    const output = join(root, "sequence.otiod");
+    const status = new ErrorStatus();
+    expect(
+      bundle.write_otiod(
+        timeline,
+        output,
+        { relative_media_base_dir: root },
+        status,
+      ),
+      status.details,
+    ).toBe(true);
+    const copy = bundle.read_otiod(output, {}, status);
+    if (!(copy instanceof Timeline)) throw new Error(status.full_description);
+    const restored = copy.find_clips()[0]?.media_reference();
+    if (!(restored instanceof ImageSequenceReference))
+      throw new Error("expected image sequence");
+    expect(restored.number_of_images_in_sequence()).toBe(names.length);
+    for (const [index, name] of names.entries()) {
+      const url = restored.target_url_for_image_number(index);
+      expect(url).toBe("media/" + name);
+      expect(readFileSync(join(output, url), "utf8")).toBe(name);
+    }
+    expect(sequence.target_url_base()).toBe("plates");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

@@ -786,8 +786,7 @@ test("test_edit_insert_3", () => {
   assertEqual(range, frames(0, 12, 24));
 });
 
-// Insert at the start of clip_1.
-test("test_edit_insert_4", () => {
+test("insert at the start of the second clip", () => {
   const clip_0 = new Clip("clip_0", null, frames(0, 24, 24));
   const clip_1 = new Clip("clip_1", null, frames(0, 24, 24));
   const track = new Track();
@@ -808,8 +807,7 @@ test("test_edit_insert_4", () => {
   ]);
 });
 
-// Append after the last clip.
-test("test_edit_insert_4", () => {
+test("insert after the last clip", () => {
   const clip_0 = new Clip("clip_0", null, frames(0, 24, 24));
   const clip_1 = new Clip("clip_1", null, frames(0, 24, 24));
   const track = new Track();

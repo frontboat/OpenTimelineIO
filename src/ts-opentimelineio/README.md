@@ -48,7 +48,7 @@ From the package directory, run `npm pack` to rebuild the package and create a l
 
 ## Run the tests
 
-From the package directory, run `bun test` for the TypeScript tests. Run `bun run check` to check the source, tests, and public type declarations.
+From the package directory, run `bun test --check` to type-check and run the TypeScript tests. Run `bun run check` to check the source, tests, and public type declarations.
 
 To compare the port with this fork’s C++ implementation, initialize the native dependencies once. Then run the comparison suite.
 
@@ -60,3 +60,5 @@ bun run test:parity
 The suite compares upgraded documents, timeline durations, and clip ranges for all 13 sample timelines in `tests/sample_data`. It compares decoded values, so JSON whitespace and number formatting can differ. It also checks OpenTime conversions. Each implementation reads an archive that the other writes. The edit tests include cases from `tests/test_editAlgorithm.cpp`.
 
 For the optional ZIP64 test, set `OTIO_TEST_ZIP64=1` before you run the tests. The test writes and reads a media file larger than 4 GiB. It then removes its temporary files.
+
+Publishing from the package directory runs the type checks and C++ comparison suite. When publishing a prebuilt tarball, run `bun run prepublishOnly` before packing it. Bun skips lifecycle scripts when it publishes a tarball.

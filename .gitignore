@@ -8,6 +8,8 @@ coverage.info
 .DS_store
 htmlcov
 .vscode/
+/.agents/
+/skills-lock.json
 xcuserdata/
 .venv/
 .cache

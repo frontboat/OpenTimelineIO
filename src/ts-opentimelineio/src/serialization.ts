@@ -86,7 +86,10 @@ function requireSchemaVersion(
   version: unknown,
 ): asserts version is SchemaVersion {
   if (!validSchemaVersion(version))
-    fail(Outcome.SCHEMA_VERSION_UNSUPPORTED, name + "." + version);
+    fail(
+      Outcome.SCHEMA_VERSION_UNSUPPORTED,
+      typeof version === "number" ? name + "." + version : name,
+    );
 }
 function knownColor(name: string) {
   const colors = [

@@ -37,4 +37,7 @@ const oracle = readFileSync(
   join(build, "reference-Release.txt"),
   "utf8",
 ).trim();
-run(process.execPath, ["test"], { ...process.env, OTIO_CPP_REFERENCE: oracle });
+run(process.execPath, ["test", ...process.argv.slice(2)], {
+  ...process.env,
+  OTIO_CPP_REFERENCE: oracle,
+});

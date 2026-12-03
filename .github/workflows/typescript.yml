@@ -1,0 +1,63 @@
+name: TypeScript port
+
+on:
+  pull_request:
+    paths: &port-paths
+      - ".github/workflows/typescript.yml"
+      - ".gitmodules"
+      - "CMakeLists.txt"
+      - "src/**"
+      - "!src/py-opentimelineio/**"
+      - "tests/sample_data/**"
+  push:
+    paths: *port-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  feature-push:
+    if: github.event_name == 'push' && github.ref_type == 'branch' && github.ref_name != github.event.repository.default_branch && !github.event.deleted
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: read
+    outputs:
+      covered-by-pr: ${{ steps.pr.outputs.covered }}
+    steps:
+      - name: Check for an open pull request from this branch
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if covered=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$GITHUB_REF_NAME" \
+            --state open --json isCrossRepository,headRefOid,mergeable \
+            --jq 'any(.[]; (.isCrossRepository | not) and .headRefOid == env.GITHUB_SHA and .mergeable == "MERGEABLE")'); then
+            echo "covered=$covered" >> "$GITHUB_OUTPUT"
+          fi
+
+  test:
+    needs: feature-push
+    # Run standalone pushes even if the pull request lookup is unavailable.
+    if: ${{ !cancelled() && !github.event.deleted && needs.feature-push.outputs.covered-by-pr != 'true' }}
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: src/ts-opentimelineio
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: "1.4.5"
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - name: Initialize C++ dependencies
+        run: git -C ../.. submodule update --init -- src/deps/Imath src/deps/minizip-ng src/deps/rapidjson
+      - name: Compare with C++
+        run: bun run test:parity --seed 123456
