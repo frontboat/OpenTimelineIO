@@ -29,8 +29,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "prepack": "npm run build",
+    "prepublishOnly": "bun run check && bun run test:parity",
     "test": "bun test",
-    "check": "tsc -p tsconfig.test.json && tsc -p tsconfig.json && tsc -p test/types",
+    "check": "tsc -p test/tsconfig.json && tsc -p tsconfig.json && tsc -p test/types",
     "test:parity": "bun test/parity.ts"
   },
   "devDependencies": {

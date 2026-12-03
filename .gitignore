@@ -8,6 +8,7 @@ coverage.info
 .DS_store
 htmlcov
 .vscode/
+/.agents/
 xcuserdata/
 .venv/
 .cache
