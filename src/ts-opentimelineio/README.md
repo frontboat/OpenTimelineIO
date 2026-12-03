@@ -44,7 +44,7 @@ bun install --frozen-lockfile
 bun run build
 ```
 
-From the package directory, run `npm pack` to rebuild the package and create a local tarball.
+From the package directory, run `npm pack` to rebuild the package and create a local tarball. The tarball includes the zip.js code for OTIO archives and its license. It has no runtime package dependencies.
 
 ## Run the tests
 

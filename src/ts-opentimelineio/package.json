@@ -2,7 +2,19 @@
   "name": "timeline-ts",
   "version": "0.19.0",
   "description": "An independent TypeScript port of OpenTimelineIO for reading, writing, and editing editorial timelines.",
+  "keywords": [
+    "opentimelineio",
+    "otio",
+    "timeline",
+    "nle",
+    "video-editing",
+    "editorial",
+    "timecode",
+    "smpte",
+    "drop-frame"
+  ],
   "type": "module",
+  "sideEffects": false,
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -27,19 +39,18 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && bun run build:zip",
+    "build:zip": "bun build src/zipCore.ts --target=node --minify --outfile=dist/zipCore.js && cp node_modules/@zip.js/zip.js/LICENSE dist/zip-js-LICENSE.txt && rm -f dist/zipCore.d.ts",
     "prepack": "npm run build",
     "prepublishOnly": "bun run check && bun run test:parity",
     "test": "bun test",
-    "check": "tsc -p test/tsconfig.json && tsc -p tsconfig.json && tsc -p test/types",
+    "check": "tsc -p test/tsconfig.json && bun run build && tsc -p test/types && bun test/treeShaking.ts",
     "test:parity": "bun test/parity.ts"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
     "@types/node": "^26.6.11",
+    "@zip.js/zip.js": "^2.25.1",
     "typescript": "^7.0.2"
-  },
-  "dependencies": {
-    "@zip.js/zip.js": "^2.25.1"
   }
 }

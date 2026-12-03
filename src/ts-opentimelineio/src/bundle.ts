@@ -22,7 +22,7 @@ import {
   TextWriter,
   ZipReader,
   ZipWriter,
-} from "@zip.js/zip.js";
+} from "./zipCore.js";
 import {
   Timeline,
   SerializableObject,
